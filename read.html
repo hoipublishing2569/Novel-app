@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novel App - อ่านอะไรดี</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#FFC2E8;font-family:'Prompt',sans-serif}
+#stage{position:absolute;top:0;left:0;width:1440px;height:900px;transform-origin:0 0;visibility:hidden}
+#stage > *{position:absolute}
+button{border:none;padding:0;cursor:pointer;font:inherit}
+button:focus-visible{outline:4px solid #CB6CE6;outline-offset:2px}
+.nav{top:0;width:269px;height:112px;border-radius:21px;background:#000}
+#clipbox{left:32px;top:306px;width:1090px;height:477px;background:#C8D1D9;overflow:hidden}
+#clipbox video{width:100%;height:100%;object-fit:contain;background:#000}
+.ar{background:#fff}
+#texts{left:0;top:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- แถบสี -->
+  <div style="left:0;top:0;width:1440px;height:149px;background:#000"></div>
+  <div style="left:0;top:149px;width:1440px;height:130px;background:#fff"></div>
+  <div style="left:0;top:279px;width:1440px;height:531px;background:#FFC2E8"></div>
+  <div style="left:0;top:810px;width:1440px;height:90px;background:#CB6CE6"></div>
+
+  <!-- ปุ่มเมนู 4 ปุ่ม -->
+  <button class="nav" id="nav-read"  type="button" aria-label="อ่านอะไรดี" style="left:32px;top:157px"></button>
+  <button class="nav" id="nav-chart" type="button" aria-label="Chart"      style="left:390px;top:158px"></button>
+  <button class="nav" type="button" aria-label="ชั้นหนังสือ" style="left:747px;top:158px"></button>
+  <button class="nav" type="button" aria-label="เติมเหรียญ"  style="left:1118px;top:157px"></button>
+
+  <!-- กรอบคลิป + ลูกศรขึ้น/ลง -->
+  <div id="clipbox"></div>
+  <button class="ar" id="clip-up" type="button" aria-label="คลิปก่อนหน้า / รีเซ็ต"
+    style="left:1194px;top:335px;width:178px;height:180px;clip-path:polygon(89px 0,178px 89px,133px 89px,133px 180px,43px 180px,43px 89px,0 89px)"></button>
+  <button class="ar" id="clip-down" type="button" aria-label="คลิปถัดไป"
+    style="left:1193px;top:574px;width:179px;height:180px;clip-path:polygon(45px 0,135px 0,135px 90px,179px 90px,89px 180px,0 90px,45px 90px)"></button>
+
+  <svg id="texts" width="1440" height="900" viewBox="0 0 1440 900"></svg>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== ตั้งค่า Supabase ===== */
+const SUPABASE_URL = 'https://lbsjksgzjiprfxcversj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_6py4Fnn0FFB0R11tHonvRA_ncKN-gua';
+if(!window.supabase){ alert('โหลดไลบรารี Supabase ไม่สำเร็จ กรุณาตรวจการเชื่อมต่ออินเทอร์เน็ต'); }
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+<script>
+/* ตัวช่วยแสดงผลหน้าหลัก: พื้นที่ดีไซน์ 1440x900 พอดีหน้าต่าง (ไม่ต้องเลื่อน) + วางข้อความให้ตรงตำแหน่งในไฟล์ดีไซน์ */
+const UI = (() => {
+  const W = 1440, H = 900;
+
+  function layout(){
+    const s = Math.min(innerWidth / W, innerHeight / H);
+    const st = document.getElementById('stage');
+    st.style.transform = `scale(${s})`;
+    st.style.left = ((innerWidth - W * s) / 2) + 'px';
+    // แถบสีเต็มความกว้างหน้าต่าง ตามแถบในดีไซน์ (ดำ 0-149 / ขาว 149-279 / ชมพู 279-810 / ม่วง 810-900)
+    const p = v => (v * s) + 'px';
+    document.body.style.background =
+      `linear-gradient(to bottom,#000 0,#000 ${p(149)},#fff ${p(149)},#fff ${p(279)},#FFC2E8 ${p(279)},#FFC2E8 ${p(810)},#CB6CE6 ${p(810)})`;
+  }
+
+  /* วางข้อความโดยให้ "ขอบหมึก" ของตัวอักษรตรงกับกล่องข้อความในดีไซน์ (กลาง x,y และความกว้าง) */
+  async function drawTexts(list){
+    const svg = document.getElementById('texts'), ns = 'http://www.w3.org/2000/svg';
+    const cv = document.createElement('canvas').getContext('2d');
+    svg.replaceChildren();
+    for(const t of list){
+      const fam = t.font || "'Prompt','Noto Sans Thai',sans-serif", wt = t.weight || 300;
+      try{ await document.fonts.load(`${wt} 100px ${fam}`, t.text); }catch(e){}
+      cv.font = `${wt} 100px ${fam}`;
+      const m = cv.measureText(t.text);
+      const k = t.w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+      const el = document.createElementNS(ns, 'text');
+      el.textContent = t.text;
+      el.setAttribute('x', t.cx - ((m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2) * k);
+      el.setAttribute('y', t.cy - ((m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2) * k);
+      el.setAttribute('fill', t.fill || '#000');
+      el.style.fontFamily = fam; el.style.fontWeight = wt; el.style.fontSize = (100 * k) + 'px';
+      svg.appendChild(el);
+    }
+  }
+
+  /* ข้อความที่ใช้ร่วมกันทั้งสองหน้า: หัวเว็บ ปุ่มเมนู footer */
+  const shared = [
+    { text:'Novel App',      cx:720.5,  cy:77.5,  w:145, fill:'#fff', font:'Arial,sans-serif', weight:400 },
+    { text:'อ่านอะไรดี',     cx:166.5,  cy:209.5, w:87,  fill:'#fff' },
+    { text:'Chart',          cx:524,    cy:211,   w:50,  fill:'#fff' },
+    { text:'ชั้นหนังสือ',    cx:879,    cy:206,   w:84,  fill:'#fff' },
+    { text:'เติมเหรียญ',     cx:1257,   cy:211.5, w:88,  fill:'#fff' },
+    { text:'คู่มือการใช้งาน', cx:1152.5, cy:854.5, w:125, fill:'#fff' },
+    { text:'ติดต่อเรา',      cx:1338,   cy:851.5, w:76,  fill:'#fff' },
+  ];
+
+  function init(extraTexts){
+    layout(); addEventListener('resize', layout);
+    document.getElementById('nav-read').onclick  = () => location.href = 'read.html';
+    document.getElementById('nav-chart').onclick = () => location.href = 'chart.html';
+    return drawTexts(shared.concat(extraTexts || []));
+  }
+
+  /* ต้อง login ก่อน ไม่งั้นกลับหน้า Login */
+  async function requireLogin(){
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){ location.replace('login.html'); return false; }
+    return true;
+  }
+  return { init, requireLogin };
+})();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const PLACEHOLDER = { id:'ph', text:'คลิป', cx:576.5, cy:541.5, w:37 };
+let clips = [], ci = 0, ready;
+
+(async () => {
+  ready = UI.init([PLACEHOLDER]);
+  if(!(await UI.requireLogin())) return;
+  await ready;
+  $('stage').style.visibility = 'visible';
+  loadClips();
+})();
+
+/* ---- คลิปของนักอ่าน ---- */
+async function loadClips(){
+  const { data, error } = await sb.from('clips').select('id,title,video_url').order('created_at',{ascending:true});
+  if(!error && data) clips = data;
+  showClip();
+}
+function showClip(){
+  const box = $('clipbox'); box.replaceChildren();
+  const ph = document.querySelector('#texts text:last-child');       // คำว่า "คลิป" ตามดีไซน์
+  if(ph) ph.style.display = clips.length ? 'none' : '';
+  if(!clips.length) return;
+  const v = document.createElement('video');
+  v.src = clips[ci].video_url; v.controls = true; v.autoplay = true; v.playsInline = true;
+  box.appendChild(v);
+}
+$('clip-down').onclick = () => { if(ci < clips.length-1){ ci++; showClip(); } };   // คลิปถัดไป
+$('clip-up').onclick = () => {
+  if(ci === 0){ showClip(); }     // คลิปแรก -> รีเซ็ต
+  else { ci--; showClip(); }      // คลิปที่ 2 เป็นต้นไป -> ย้อนกลับ
+};
+</script>
+</body>
+</html>

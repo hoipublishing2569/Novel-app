@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novel App - Chart</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#FFC2E8;font-family:'Prompt',sans-serif}
+#stage{position:absolute;top:0;left:0;width:1440px;height:900px;transform-origin:0 0;visibility:hidden}
+#stage > *{position:absolute}
+button{border:none;padding:0;cursor:pointer;font:inherit}
+button:focus-visible{outline:4px solid #CB6CE6;outline-offset:2px}
+.nav{top:0;width:269px;height:112px;border-radius:21px;background:#000}
+.cover{top:343px;width:269px;height:319px;border-radius:41px;background:#C8D1D9;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;font:400 20px 'Prompt',sans-serif}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .sc{position:absolute;bottom:10px;left:0;right:0;font-size:16px;background:rgba(0,0,0,.55);color:#fff;padding:3px 0}
+.tag{top:694px;width:202px;height:84px;border-radius:21px;background:#000}
+#others{left:1033px;top:315px;width:381px;height:463px;background:#fff;overflow-y:auto}
+#others .item{display:flex;gap:14px;padding:10px 20px;border-bottom:1px solid #eee;font:400 18px 'Prompt',sans-serif}
+#others .item b{width:34px;flex:none}
+#others .item .t2{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#others .item .s{color:#777}
+#texts{left:0;top:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- แถบสี -->
+  <div style="left:0;top:0;width:1440px;height:149px;background:#000"></div>
+  <div style="left:0;top:149px;width:1440px;height:130px;background:#fff"></div>
+  <div style="left:0;top:279px;width:1440px;height:531px;background:#FFC2E8"></div>
+  <div style="left:0;top:810px;width:1440px;height:90px;background:#CB6CE6"></div>
+
+  <!-- ปุ่มเมนู 4 ปุ่ม -->
+  <button class="nav" id="nav-read"  type="button" aria-label="อ่านอะไรดี" style="left:32px;top:157px"></button>
+  <button class="nav" id="nav-chart" type="button" aria-label="Chart"      style="left:390px;top:158px"></button>
+  <button class="nav" type="button" aria-label="ชั้นหนังสือ" style="left:747px;top:158px"></button>
+  <button class="nav" type="button" aria-label="เติมเหรียญ"  style="left:1118px;top:157px"></button>
+
+  <!-- อันดับ 1-3 -->
+  <div class="cover" id="c1" style="left:55px"></div>
+  <div class="cover" id="c2" style="left:390px"></div>
+  <div class="cover" id="c3" style="left:725px"></div>
+  <div class="tag" style="left:88px"></div>
+  <div class="tag" style="left:423px"></div>
+  <div class="tag" style="left:758px"></div>
+
+  <!-- อันดับอื่น ๆ (4-50) -->
+  <div id="others"></div>
+
+  <svg id="texts" width="1440" height="900" viewBox="0 0 1440 900"></svg>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
+<script src="ui.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const TEXTS = [
+  { text:'อันดับ 1', cx:188.5, cy:733.5, w:51, fill:'#fff' },
+  { text:'อันดับ 2', cx:524,   cy:733.5, w:52, fill:'#fff' },
+  { text:'อันดับ 3', cx:858.5, cy:733.5, w:51, fill:'#fff' },
+  { id:'ph', text:'อันดับอื่น ๆ', cx:1220, cy:543, w:96 },
+];
+
+(async () => {
+  const ready = UI.init(TEXTS);
+  if(!(await UI.requireLogin())) return;
+  await ready;
+  $('stage').style.visibility = 'visible';
+  loadChart();
+})();
+
+/* ---- Chart: อันดับ 1-3 ตายตัว, อันดับ 4-50 เลื่อนในกรอบ ---- */
+async function loadChart(){
+  const { data, error } = await sb.from('novels').select('id,title,cover_url,score').order('score',{ascending:false}).limit(50);
+  const list = (!error && data) ? data : [];
+
+  for(let i=0;i<3;i++){
+    const cover = $('c'+(i+1)); cover.replaceChildren();
+    const n = list[i]; if(!n) continue;
+    if(n.cover_url){ const im=document.createElement('img'); im.src=n.cover_url; im.alt=n.title; cover.appendChild(im); }
+    else cover.textContent = n.title;
+    const sc=document.createElement('div'); sc.className='sc'; sc.textContent='คะแนน '+n.score; cover.appendChild(sc);
+  }
+
+  const box = $('others'); box.replaceChildren();
+  const rest = list.slice(3);                                   // อันดับ 4 - 50
+  const ph = document.querySelector('#texts text:last-child');   // คำว่า "อันดับอื่น ๆ" ตามดีไซน์
+  if(ph) ph.style.display = rest.length ? 'none' : '';
+  rest.forEach((n,idx) => {
+    const row = document.createElement('div'); row.className='item';
+    const b=document.createElement('b'); b.textContent = idx+4;
+    const t=document.createElement('span'); t.className='t2'; t.textContent = n.title;
+    const s=document.createElement('span'); s.className='s'; s.textContent = n.score;
+    row.append(b,t,s); box.appendChild(row);
+  });
+}
+</script>
+</body>
+</html>
