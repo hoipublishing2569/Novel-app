@@ -106,7 +106,7 @@ $('btn-register').onclick = async () => {
     }
 
     await sb.auth.signOut();                       // สมัครเสร็จ -> กลับไปหน้า Login
-    location.href = 'login.html?registered=1';
+    location.href = 'index.html?registered=1';
     return;
   }catch(err){ console.error(err); say('เกิดข้อผิดพลาด กรุณาลองใหม่'); }
   btn.disabled = false;
