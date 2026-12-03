@@ -16,6 +16,7 @@ button:focus-visible{outline:4px solid #CB6CE6;outline-offset:2px}
 .nav{top:0;width:269px;height:112px;border-radius:21px;background:#000}
 #clipbox{left:32px;top:306px;width:1090px;height:477px;background:#C8D1D9;overflow:hidden}
 #clipbox video{width:100%;height:100%;object-fit:contain;background:#000}
+#clipbox img{width:100%;height:100%;object-fit:contain;background:#000}
 .ar{background:#fff}
 #texts{left:0;top:0;pointer-events:none}
 </style>
@@ -33,6 +34,9 @@ button:focus-visible{outline:4px solid #CB6CE6;outline-offset:2px}
   <button class="nav" id="nav-chart" type="button" aria-label="Chart"      style="left:390px;top:158px"></button>
   <button class="nav" type="button" aria-label="ชั้นหนังสือ" style="left:747px;top:158px"></button>
   <button class="nav" type="button" aria-label="เติมเหรียญ"  style="left:1118px;top:157px"></button>
+
+  <!-- ปุ่มบวก (ไปหน้าอัปโหลดเนื้อหา) -->
+  <button id="nav-plus" type="button" aria-label="อัปโหลดเนื้อหา" style="left:1273px;top:25px;width:100px;height:99px;background:#fff;clip-path:polygon(32px 0,69px 0,69px 31px,100px 31px,100px 68px,69px 68px,69px 99px,32px 99px,32px 68px,0 68px,0 31px,32px 31px)"></button>
 
   <!-- กรอบคลิป + ลูกศรขึ้น/ลง -->
   <div id="clipbox"></div>
@@ -120,6 +124,7 @@ const UI = (() => {
 const $ = id => document.getElementById(id);
 const PLACEHOLDER = { id:'ph', text:'คลิป', cx:576.5, cy:541.5, w:37 };
 let clips = [], ci = 0, ready;
+$('nav-plus').onclick = () => location.href = 'upload.html';
 
 (async () => {
   ready = UI.init([PLACEHOLDER]);
@@ -131,8 +136,10 @@ let clips = [], ci = 0, ready;
 
 /* ---- คลิปของนักอ่าน ---- */
 async function loadClips(){
-  const { data, error } = await sb.from('clips').select('id,title,video_url').order('created_at',{ascending:true});
+  const { data, error } = await sb.from('clips').select('id,title,video_url,media_type').order('created_at',{ascending:true});
   if(!error && data) clips = data;
+  const want = new URLSearchParams(location.search).get('clip');      // เปิดมาที่เนื้อหาที่เพิ่งอัปโหลด
+  if(want){ const i = clips.findIndex(c => String(c.id) === want); if(i >= 0) ci = i; }
   showClip();
 }
 function showClip(){
@@ -140,8 +147,10 @@ function showClip(){
   const ph = document.querySelector('#texts text:last-child');       // คำว่า "คลิป" ตามดีไซน์
   if(ph) ph.style.display = clips.length ? 'none' : '';
   if(!clips.length) return;
-  const v = document.createElement('video');
-  v.src = clips[ci].video_url; v.controls = true; v.autoplay = true; v.playsInline = true;
+  const isImg = clips[ci].media_type === 'image';
+  const v = document.createElement(isImg ? 'img' : 'video');
+  v.src = clips[ci].video_url;
+  if(!isImg){ v.controls = true; v.autoplay = true; v.playsInline = true; }
   box.appendChild(v);
 }
 $('clip-down').onclick = () => { if(ci < clips.length-1){ ci++; showClip(); } };   // คลิปถัดไป

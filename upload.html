@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novel App - อัปโหลดเนื้อหา</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#FFC2E8;font-family:'Prompt',sans-serif}
+#stage{position:absolute;top:0;left:0;width:1440px;height:900px;transform-origin:0 0;visibility:hidden}
+#stage > *{position:absolute}
+button{border:none;padding:0;cursor:pointer;font:inherit}
+button:focus-visible,#pick:focus-visible{outline:4px solid #CB6CE6;outline-offset:2px}
+#pick{left:32px;top:306px;width:1090px;height:477px;background:#C8D1D9;overflow:hidden;cursor:pointer}
+#pick video,#pick img{width:100%;height:100%;object-fit:contain;background:#000;display:block}
+#msg{left:1138px;top:612px;width:270px;height:120px;text-align:center;font:400 16px/22px 'Prompt',sans-serif;color:#c0392b}
+#msg.ok{color:#1e8e3e}
+#texts{left:0;top:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- แถบสี -->
+  <div style="left:0;top:0;width:1440px;height:149px;background:#000"></div>
+  <div style="left:0;top:149px;width:1440px;height:130px;background:#fff"></div>
+  <div style="left:0;top:279px;width:1440px;height:531px;background:#FFC2E8"></div>
+  <div style="left:0;top:810px;width:1440px;height:90px;background:#CB6CE6"></div>
+
+  <!-- ป้าย "อัปโหลดเนื้อหาของคุณ" -->
+  <div style="left:585px;top:157px;width:270px;height:112px;border-radius:21px;background:#000"></div>
+
+  <!-- ปุ่มย้อนกลับ (ไปหน้าหลัก) -->
+  <button id="back" type="button" aria-label="ย้อนกลับ" style="left:1257px;top:30px;width:90px;height:89px;border-radius:9px;background:#3B88C3"></button>
+  <div style="left:1273px;top:48px;width:53px;height:53px;background:#fff;clip-path:polygon(53px 0,53px 53px,0 26.5px);pointer-events:none"></div>
+
+  <!-- ปุ่มเลือกไฟล์ (กรอบเทา) -->
+  <div id="pick" role="button" tabindex="0" aria-label="เลือกไฟล์"></div>
+  <input id="file" type="file" accept="video/mp4,video/webm,video/quicktime,image/jpeg,image/png,image/webp,image/gif" hidden>
+
+  <!-- ปุ่มยืนยันการอัปโหลด -->
+  <button id="confirm" type="button" aria-label="ยืนยันการอัปโหลด" style="left:1138px;top:488px;width:269px;height:112px;border-radius:21px;background:#000"></button>
+  <div id="msg"></div>
+
+  <svg id="texts" width="1440" height="900" viewBox="0 0 1440 900"></svg>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== ตั้งค่า Supabase ===== */
+const SUPABASE_URL = 'https://lbsjksgzjiprfxcversj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_6py4Fnn0FFB0R11tHonvRA_ncKN-gua';
+if(!window.supabase){ alert('โหลดไลบรารี Supabase ไม่สำเร็จ กรุณาตรวจการเชื่อมต่ออินเทอร์เน็ต'); }
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+</script>
+<script>
+const $ = id => document.getElementById(id);
+
+/* ---- ย่อ/ขยายพื้นที่ดีไซน์ 1440x900 ให้พอดีหน้าต่าง (เหมือนหน้าหลัก) ---- */
+function layout(){
+  const s = Math.min(innerWidth / 1440, innerHeight / 900);
+  const st = $('stage');
+  st.style.transform = `scale(${s})`;
+  st.style.left = ((innerWidth - 1440 * s) / 2) + 'px';
+  const p = v => (v * s) + 'px';
+  document.body.style.background =
+    `linear-gradient(to bottom,#000 0,#000 ${p(149)},#fff ${p(149)},#fff ${p(279)},#FFC2E8 ${p(279)},#FFC2E8 ${p(810)},#CB6CE6 ${p(810)})`;
+}
+
+/* ---- วางข้อความให้ขอบตัวอักษรตรงกับกล่องข้อความในดีไซน์ ---- */
+async function drawTexts(list){
+  const svg = $('texts'), ns = 'http://www.w3.org/2000/svg';
+  const cv = document.createElement('canvas').getContext('2d');
+  svg.replaceChildren();
+  for(const t of list){
+    const fam = t.font || "'Prompt','Noto Sans Thai',sans-serif", wt = t.weight || 300;
+    try{ await document.fonts.load(`${wt} 100px ${fam}`, t.text); }catch(e){}
+    cv.font = `${wt} 100px ${fam}`;
+    const m = cv.measureText(t.text);
+    const k = t.w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+    const el = document.createElementNS(ns, 'text');
+    el.textContent = t.text;
+    el.setAttribute('x', t.cx - ((m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2) * k);
+    el.setAttribute('y', t.cy - ((m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2) * k);
+    el.setAttribute('fill', t.fill || '#000');
+    el.style.fontFamily = fam; el.style.fontWeight = wt; el.style.fontSize = (100 * k) + 'px';
+    if(t.id) el.dataset.id = t.id;
+    svg.appendChild(el);
+  }
+}
+const TEXTS = [
+  { text:'Novel App',            cx:720.5,  cy:77.5,  w:145, fill:'#fff', font:'Arial,sans-serif', weight:400 },
+  { text:'อัปโหลดเนื้อหาของคุณ',  cx:718,    cy:208,   w:190, fill:'#fff' },
+  { text:'ยืนยันการอัปโหลด',      cx:1270.5, cy:538.5, w:153, fill:'#fff' },
+  { text:'คู่มือการใช้งาน',        cx:1152.5, cy:854.5, w:125, fill:'#fff' },
+  { text:'ติดต่อเรา',             cx:1338,   cy:851.5, w:76,  fill:'#fff' },
+  { id:'ph', text:'เลือกไฟล์',     cx:578.5,  cy:540,   w:81 },
+];
+layout(); addEventListener('resize', layout);
+
+/* ---- เริ่มหน้า: ต้อง login ก่อน ไม่งั้นกลับหน้า Login ---- */
+(async () => {
+  const ready = drawTexts(TEXTS);
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ location.replace('index.html'); return; }
+  await ready;
+  $('stage').style.visibility = 'visible';
+})();
+
+function say(text, ok){ const m = $('msg'); m.textContent = text; m.classList.toggle('ok', !!ok); }
+
+/* ---- ปุ่มย้อนกลับ -> หน้าหลัก ---- */
+$('back').onclick = () => location.href = 'read.html';
+
+/* ---- เลือกไฟล์ ---- */
+const EXT = { 'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif' };
+const MAX_BYTES = 52428800;   // 50 MB
+let file = null, previewUrl = null;
+
+$('pick').onclick = () => $('file').click();
+$('pick').addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' '){ e.preventDefault(); $('file').click(); } });
+
+$('file').onchange = e => {
+  const f = e.target.files[0];
+  say('');
+  if(!f) return;
+  if(!EXT[f.type]){ say('ชนิดไฟล์ไม่รองรับ (รองรับ MP4, WebM, MOV, JPG, PNG, WebP, GIF)'); e.target.value=''; return; }
+  if(f.size > MAX_BYTES){ say('ไฟล์ใหญ่เกิน 50 MB'); e.target.value=''; return; }
+  file = f;
+  if(previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = URL.createObjectURL(f);
+  const box = $('pick'); box.replaceChildren();
+  const el = document.createElement(f.type.startsWith('image/') ? 'img' : 'video');
+  el.src = previewUrl;
+  if(el.tagName === 'VIDEO'){ el.muted = true; el.playsInline = true; el.preload = 'metadata'; }
+  box.appendChild(el);
+  const ph = document.querySelector('#texts text[data-id="ph"]'); if(ph) ph.style.display = 'none';
+};
+
+/* ---- ยืนยันการอัปโหลด ---- */
+$('confirm').onclick = async () => {
+  if(!file){ say('กรุณาเลือกไฟล์ก่อน'); return; }
+  const btn = $('confirm'); btn.disabled = true; say('กำลังอัปโหลด กรุณารอสักครู่...', true);
+  try{
+    const { data:{ session } } = await sb.auth.getSession();
+    if(!session){ location.replace('index.html'); return; }
+    const uid = session.user.id, isImg = file.type.startsWith('image/');
+    const path = `${uid}/${Date.now()}.${EXT[file.type]}`;
+
+    const { error:e1 } = await sb.storage.from('media').upload(path, file, { contentType:file.type, upsert:false });
+    if(e1){ console.error(e1); say('อัปโหลดไฟล์ไม่สำเร็จ: ' + e1.message); btn.disabled = false; return; }
+
+    const { data:pub } = sb.storage.from('media').getPublicUrl(path);
+    const { data:row, error:e2 } = await sb.from('clips')
+      .insert({ user_id:uid, title:file.name.slice(0,100), video_url:pub.publicUrl, media_type:isImg ? 'image' : 'video' })
+      .select('id').single();
+    if(e2){ console.error(e2); say('บันทึกข้อมูลไม่สำเร็จ: ' + e2.message); btn.disabled = false; return; }
+
+    location.href = 'read.html?clip=' + row.id;     // ไปดูเนื้อหาที่เพิ่งอัปโหลดในหน้าหลัก
+  }catch(err){ console.error(err); say('เกิดข้อผิดพลาด กรุณาลองใหม่'); btn.disabled = false; }
+};
+</script>
+</body>
+</html>
