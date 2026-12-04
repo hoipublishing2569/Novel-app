@@ -18,6 +18,7 @@ button:focus-visible,#pick:focus-visible{outline:4px solid #CB6CE6;outline-offse
 #msg{left:1138px;top:612px;width:270px;height:120px;text-align:center;font:400 16px/22px 'Prompt',sans-serif;color:#c0392b}
 #msg.ok{color:#1e8e3e}
 #texts{left:0;top:0;pointer-events:none}
+#nav-avatar img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -32,8 +33,12 @@ button:focus-visible,#pick:focus-visible{outline:4px solid #CB6CE6;outline-offse
   <div style="left:585px;top:157px;width:270px;height:112px;border-radius:21px;background:#000"></div>
 
   <!-- ปุ่มย้อนกลับ (ไปหน้าหลัก) -->
-  <button id="back" type="button" aria-label="ย้อนกลับ" style="left:1257px;top:30px;width:90px;height:89px;border-radius:9px;background:#3B88C3"></button>
-  <div style="left:1273px;top:48px;width:53px;height:53px;background:#fff;clip-path:polygon(53px 0,53px 53px,0 26.5px);pointer-events:none"></div>
+  <button id="back" type="button" aria-label="ย้อนกลับ" style="left:1193px;top:44px;width:64px;height:63px;border-radius:8px;background:#3B88C3"></button>
+  <div style="left:1205px;top:57px;width:38px;height:38px;background:#fff;clip-path:polygon(37.5px 0,37.5px 38px,0 19px);pointer-events:none"></div>
+
+  <!-- ปุ่มกากบาท (ออกจากระบบ) และรูปโปรไฟล์ -->
+  <button id="nav-x" type="button" aria-label="ออกจากระบบ" style="left:1075px;top:42px;width:88px;height:67px;background:none"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFgAAABDCAYAAAAYhMJsAAAH+UlEQVR42u2ce5CVcxjHP7unNtLGZumiTaloU7ltSbWZRGFCItGkcqklkmsZcp2Ycb+sJTaEXKIMqVhKoZuk3JrYqaaQLqiky97zx/OcmePMeX+/9+x5z233fGeaac/7O+95z/d9fs/1+560v1t3IIXooUGKgrBxGNAJOBxYCpSbFqc7vN4IOB9om+LzfxgIlABzgTeBbNsbnAhuCjwFlAIfAVcAR9VTUhsCJwNvAHOA3kAL4BtgZ20J3gks1pMPAl4HlgPj9LX6gsZAEbAQGAFkBBy7HzhQW4KrgaeBPQG+uj3wrN7Jbob31gUcAlwC/AiMAZoFHPtXd/RqNycykbQOuCPoNR8wDPgMuLKOknu4GtEM4LgQxx8BZrk9mc0KZ+r2CMbRwHTgOf1/XUA6kKcx51K14kBUAMXA40CV25OmuciDOwBrgCYOrmQtcBGwKckJHqmBvZnD8TnA5W78bjgWDLAeGABsC3HMp/74c2BwkhKbrVb5mgO51ZqWXRMuuW4JBvgaGGs43g54Wy80mYqXtsB84GbDmvc03vxVW7/jBjXqmwYBGwyRdwLwPNAmCcgdrMG6u+7EYOzXrGk0sLu2H5IWZi8iDegMrHDwyf6b8TNwDvBHAhLrA+4F7gzKa4Nxt2YM1ZFGznBwUINaHrDScM7OwBca/BLJZbTRHTbJQO5WzXMfjpTc2lhwoCU3VbeRb1hXBtymXyoRgtlCoIvBsPaq8ZSqMXmS+9UGB4F/gIuBqZaKqAiYFsdeRgP1t19bKtAl6o9/8YrcSCw4GDcCT1h82jrgAmCjl1/AhQEVaH7byBAzSpDuYVQuwAu8pHni34Y1ucAC9W+xwJFaeT1vILcceAi4LFoXkebxRCMX+BRobVk3BXgQqIzGd9Lq80O9HifsAa4H3or2FvIS64C+mpybIvAd2udoF4XvdB4wz0JuKTBEryGqSIvSTO5Q4AV1Bya/vEED5Vr1hZHmtwUaVE0F01q9CVtiFQSigQNaWhcAuwzr2gOLgPER5stZGgceN6yp0DX9Y0VuNC04ECdps6SV5YbO0GxkT5hZRnN1SfmWG/4k8ECU/H7MLTgQ32vZvNCyboT2Bk4KI5gN1IrRRO524GpgcqzJjRXBaG9igOajpjF3d6T3fKXFZWSo754BnGDwtxuBPsA78SofYz1Xu0sDn80HTkUGrVkO1/wo0h41jc3nAWcj/ey4IS1Oyp4uiK7gREK3Cv1YrTdkvVrkscCrQD/De8o1g7klEbpLvklNm8Xjc3cAs7VXcZqB5JZKcBnSn50FnG4pHsYDzxDG3KwuWrAfDYGbgIm63SNxWVs0NZxPAiHe2oZKbRINBn6K4DwLNL9NKHITgWA/lgO9EClAeRjvK0d60sORNiMpgp2xT5svQ4HfXayv1sptKPAnCYpEkz/VaBV3iMvew3DNrxunCHaHyZopZLtc307XF+E8hE0RDBwDvAvcg3Nz3FTVjQZ+0NI5RXAQOgIfI2pGE5a6sOb3gJcTyWXEm+BhwDKgK2at8ljtKRQgzRsnZAKj9Ib1sFSJdZrgDETY8bLF3/4MnAm8on9P08pviSX49UUGmRPrI8FZQCFwH/JASShUIYLCIVqAVAdkGVuQ6XQhZgn/EYh4ZBFwRn0plY/VaquT5eYWItKm/RZL7YV0zTItqd/+gJtaWRct2Ie0Ducjsiqnz/0TGYjebiHXX2h8hfSD37Z8xybqLuYgzXlfXbPgUWpBmZZ1/ZAJRbjClIbI1OR1RA9hqxgf1n9Jb8GZwGPAixZyv0S0DIupneqnUndHPjK9MAmlD0PEJosx95WTwoJL1DWYbuRsRJpfjTeSqnSkOzfbRVleo5nJrdRCvR5PC+6CdMgGGD6jDBkhDdeswSu9Wg3wPiIJeA3n7lw6MvcbE5CxZCS6BacBxwOrLL2BvxDxx6oYuMEeiIyqhYu105EBwF7iLF91wmgNUiZylyGPInwbo0C+UqvAQiXOdv2rgWu9smavLNin2/1By9adqy5hX5zy/nMDMg2bcS1FnpfbHok1e2HB2YgkabJhzW5N8kfGkVyAT4BTEElrmWVtb0Sj8YCL9DJqFpytASXfUkWNUD+YSOiDCFdyXBjaVrXmlYQ5rY7EgnOVtF6WbXZmApKLNoz6IZo1265qieiep+sOiLoF52rZ6fTmCkR7e52LkjcR0FfJy8Gu8tyl8eYN/W4HvbbggerLOhjy29uQHm4ykOuvJLsrcbsta7MQ5dAnyGNqnlpwnm73Vg7HNyHCvSUkL3K0eZSHu/FVkWZPOyKx4HTNET9wILdKS9Nzk5xcgN+0vL8Kd78gcAMifBkaik832rR0pMFdTOjpw05ECzYB8zgnmVCFNPqLkcZ9R+SxCCc0V3dRowVUpVuCfVrVTHXIBb9DWpGv4sFjpwmISkQUXqKldkfDrvcBZyG/mLJAyTb6YB9woTZMgsndh+gRxiVRIIsUDbQhNAWZYDtlG+VATzU+490Yo2VlMLn+JzbH1iNy/W7jXS1QJgCbHdY1ImDY6kRwTy19mwRZ7UxExbhIc936iB1aap+KNO5LQ1R3WaY0bRAyJg98ePtX5AmgknpMrBNaILqO/sgPRK3QImxbKIK7agLtT8X2IlL/W+uZO/DUcfvRTZn3k7sGkZOuSVlt5AS31No6B3n0qRgZVO5KUeQNwRchc7QXkd+p2Zyixhv4fXAG8hNXpSlKvIU/TatIkRsd/AczO8ZIjHuUZgAAAABJRU5ErkJggg==" alt="" style="width:100%;height:100%;display:block;pointer-events:none"></button>
+  <button id="nav-avatar" type="button" aria-label="หน้าหลักผู้ใช้งาน" style="left:1299px;top:31px;width:88px;height:89px;border-radius:50%;background:#000;overflow:hidden"></button>
 
   <!-- ปุ่มเลือกไฟล์ (กรอบเทา) -->
   <div id="pick" role="button" tabindex="0" aria-label="เลือกไฟล์"></div>
@@ -90,12 +95,12 @@ async function drawTexts(list){
   }
 }
 const TEXTS = [
-  { text:'Novel App',            cx:720.5,  cy:77.5,  w:145, fill:'#fff', font:'Arial,sans-serif', weight:400 },
+  { text:'Novel App',            cx:720.5,  cy:75.5,  w:99,  fill:'#fff' },
   { text:'อัปโหลดเนื้อหาของคุณ',  cx:718,    cy:208,   w:190, fill:'#fff' },
   { text:'ยืนยันการอัปโหลด',      cx:1270.5, cy:538.5, w:153, fill:'#fff' },
-  { text:'คู่มือการใช้งาน',        cx:1152.5, cy:854.5, w:125, fill:'#fff' },
-  { text:'ติดต่อเรา',             cx:1338,   cy:851.5, w:76,  fill:'#fff' },
-  { id:'ph', text:'เลือกไฟล์',     cx:578.5,  cy:540,   w:81 },
+  { text:'คู่มือการใช้งาน',        cx:1152.5, cy:854.5, w:127, fill:'#fff' },
+  { text:'ติดต่อเรา',             cx:1338,   cy:851,   w:76,  fill:'#fff' },
+  { id:'ph', text:'เลือกไฟล์',     cx:577,    cy:541,   w:50 },
 ];
 layout(); addEventListener('resize', layout);
 
@@ -106,12 +111,18 @@ layout(); addEventListener('resize', layout);
   if(!session){ location.replace('index.html'); return; }
   await ready;
   $('stage').style.visibility = 'visible';
+  try{                                              // รูปโปรไฟล์: ถ้ายังไม่ได้ตั้งค่า คงเป็นวงกลมสีดำ
+    const { data } = await sb.from('profiles').select('avatar_url').eq('id', session.user.id).maybeSingle();
+    if(data && data.avatar_url){ const im = document.createElement('img'); im.src = data.avatar_url; im.alt = ''; $('nav-avatar').replaceChildren(im); }
+  }catch(e){ console.error(e); }
 })();
 
 function say(text, ok){ const m = $('msg'); m.textContent = text; m.classList.toggle('ok', !!ok); }
 
 /* ---- ปุ่มย้อนกลับ -> หน้าหลัก ---- */
 $('back').onclick = () => location.href = 'read.html';
+$('nav-x').onclick = async () => { await sb.auth.signOut(); location.href = 'index.html'; };   // กากบาท = ออกจากระบบ
+$('nav-avatar').onclick = () => location.href = 'user.html';                                   // รูปโปรไฟล์ = หน้าหลักผู้ใช้งาน
 
 /* ---- เลือกไฟล์ ---- */
 const EXT = { 'video/mp4':'mp4','video/webm':'webm','video/quicktime':'mov','image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif' };

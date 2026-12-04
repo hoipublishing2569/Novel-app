@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Novel App - หน้าหลักผู้ใช้งาน</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden}
+body{background:#FFC2E8;font-family:'Prompt',sans-serif}
+#stage{position:absolute;top:0;left:0;width:1440px;height:900px;transform-origin:0 0;visibility:hidden}
+#stage > *{position:absolute}
+button{border:none;padding:0;cursor:pointer;font:inherit;background:none}
+button:focus-visible,[tabindex]:focus-visible{outline:4px solid #CB6CE6;outline-offset:2px}
+.avatar{border-radius:50%;background:#000;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.grey{background:#C8D1D9}
+input{border:none;outline:none;background:#C8D1D9;padding:0 30px;font:400 24px 'Prompt',sans-serif;color:#000}
+input:focus{box-shadow:0 0 0 3px #CB6CE6}
+#msg{text-align:center;font:400 15px/20px 'Prompt',sans-serif;color:#c0392b}
+#msg.ok{color:#1e8e3e}
+#texts{left:0;top:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- แถบสี -->
+  <div style="left:0;top:0;width:1440px;height:125px;background:#000"></div>
+  <div style="left:0;top:125px;width:1440px;height:702px;background:#FFC2E8"></div>
+  <div style="left:0;top:827px;width:1440px;height:73px;background:#CB6CE6"></div>
+
+  <!-- ปุ่มมุมขวาบน -->
+  <div id="nav-title" role="link" tabindex="0" aria-label="Novel App" style="left:640px;top:40px;width:160px;height:45px;cursor:pointer"></div>
+  <button id="nav-x" type="button" aria-label="ออกจากระบบ" style="left:1190px;top:29px;width:88px;height:67px"><img src="data:image/png;base64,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" alt="" style="width:100%;height:100%;display:block;pointer-events:none"></button>
+  <button id="nav-avatar" class="avatar" type="button" aria-label="หน้าหลักผู้ใช้งาน" style="left:1306px;top:18px;width:88px;height:89px"></button>
+
+  <div class="avatar" style="left:645px;top:171px;width:153px;height:153px;border:1px solid #000"></div>
+  <button id="b-settings" type="button" aria-label="ตั้งค่าชื่อผู้ใช้งาน" class="grey" style="left:465px;top:370px;width:513px;height:109px;border-radius:43px"></button>
+  <button id="b-profile" type="button" aria-label="หน้าโปรไฟล์" class="grey" style="left:465px;top:525px;width:513px;height:109px;border-radius:43px"></button>
+
+  <svg id="texts" width="1440" height="900" viewBox="0 0 1440 900"></svg>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== ตั้งค่า Supabase ===== */
+const SUPABASE_URL = 'https://lbsjksgzjiprfxcversj.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_6py4Fnn0FFB0R11tHonvRA_ncKN-gua';
+if(!window.supabase){ alert('โหลดไลบรารี Supabase ไม่สำเร็จ กรุณาตรวจการเชื่อมต่ออินเทอร์เน็ต'); }
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+
+/* ---- ย่อ/ขยายพื้นที่ดีไซน์ 1440x900 ให้พอดีหน้าต่าง ---- */
+function layout(){
+  const s = Math.min(innerWidth / 1440, innerHeight / 900);
+  const st = $('stage');
+  st.style.transform = `scale(${s})`;
+  st.style.left = ((innerWidth - 1440 * s) / 2) + 'px';
+  const p = v => (v * s) + 'px';
+  document.body.style.background =
+    `linear-gradient(to bottom,#000 0,#000 ${p(125)},#FFC2E8 ${p(125)},#FFC2E8 ${p(827)},#CB6CE6 ${p(827)})`;
+}
+
+/* ---- วางข้อความให้ขอบตัวอักษรตรงกับกล่องข้อความในดีไซน์ ---- */
+async function drawTexts(list){
+  const svg = $('texts'), ns = 'http://www.w3.org/2000/svg';
+  const cv = document.createElement('canvas').getContext('2d');
+  svg.replaceChildren();
+  for(const t of list){
+    const fam = "'Prompt','Noto Sans Thai',sans-serif", wt = t.weight || 300;
+    try{ await document.fonts.load(`${wt} 100px ${fam}`, t.text); }catch(e){}
+    cv.font = `${wt} 100px ${fam}`;
+    const m = cv.measureText(t.text);
+    const k = t.w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+    const el = document.createElementNS(ns, 'text');
+    el.textContent = t.text;
+    el.setAttribute('x', t.cx - ((m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2) * k);
+    el.setAttribute('y', t.cy - ((m.actualBoundingBoxDescent - m.actualBoundingBoxAscent) / 2) * k);
+    el.setAttribute('fill', t.fill || '#000');
+    el.style.fontFamily = fam; el.style.fontWeight = wt; el.style.fontSize = (100 * k) + 'px';
+    svg.appendChild(el);
+  }
+}
+const HEAD_TEXTS = [
+  { text:'Novel App',      cx:720.5,  cy:62.5,  w:99,  fill:'#fff' },
+  { text:'คู่มือการใช้งาน', cx:1152.5, cy:862.5, w:127, fill:'#fff' },
+  { text:'ติดต่อเรา',      cx:1336.5, cy:859,   w:77,  fill:'#fff' },
+];
+
+/* ---- ปุ่มมุมขวาบน: กากบาท = ออกจากระบบ / วงกลม = หน้าหลักผู้ใช้งาน ---- */
+function wireHeader(){
+  $('nav-x').onclick = async () => { await sb.auth.signOut(); location.href = 'index.html'; };
+  $('nav-avatar').onclick = () => location.href = 'user.html';
+  $('nav-title').onclick = () => location.href = 'read.html';
+}
+/* รูปโปรไฟล์: ถ้ายังไม่ได้ตั้งค่า คงเป็นวงกลมสีดำ */
+async function loadAvatar(uid){
+  try{
+    const { data } = await sb.from('profiles').select('avatar_url').eq('id', uid).maybeSingle();
+    if(data && data.avatar_url){
+      document.querySelectorAll('.avatar').forEach(el => {
+        const im = document.createElement('img'); im.src = data.avatar_url; im.alt = ''; el.replaceChildren(im);
+      });
+    }
+  }catch(e){ console.error(e); }
+}
+function say(text, ok){ const m = $('msg'); if(!m) return; m.textContent = text; m.classList.toggle('ok', !!ok); }
+
+/* ---- เริ่มหน้า: ต้อง login ก่อน ไม่งั้นกลับหน้า Login ---- */
+async function startPage(texts, after){
+  layout(); addEventListener('resize', layout); wireHeader();
+  const ready = drawTexts(HEAD_TEXTS.concat(texts));
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ location.replace('index.html'); return; }
+  await ready;
+  $('stage').style.visibility = 'visible';
+  loadAvatar(session.user.id);
+  if(after) after(session);
+}
+</script>
+<script>
+$('b-settings').onclick = () => location.href = 'settings.html';
+$('b-profile').onclick  = () => location.href = 'profile.html';
+startPage([
+  { text:'ตั้งค่าชื่อผู้ใช้งาน', cx:721.5, cy:419.5, w:141, weight:400 },
+  { text:'หน้าโปรไฟล์',          cx:722,   cy:574.5, w:110, weight:400 },
+]);
+</script>
+</body>
+</html>
